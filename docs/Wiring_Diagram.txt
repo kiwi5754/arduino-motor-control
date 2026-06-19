@@ -1,0 +1,201 @@
+ARDUINO DUAL STEPPER MOTOR CONTROL - COMPLETE WIRING DIAGRAM
+============================================================
+
+POWER DISTRIBUTION:
+==================
+
+External 12V PSU
+    |--- Red   (12V+)  ----→ L298N #1 VS pin + L298N #2 VS pin + 1000µF Cap (+)
+    |--- Black (GND)   ----→ Common Ground Bus
+
+Common Ground Bus connects:
+    ├── Arduino GND
+    ├── PCF8574 GND (Pin 7)
+    ├── L298N #1 GND (Pin 5)
+    ├── L298N #2 GND (Pin 5)
+    ├── 1000µF Capacitor (-)
+    ├── Diode cathodes (all 8)
+    └── External PSU GND
+
+
+I2C BUS (5V LOGIC):
+==================
+
+Arduino Pin A4 (SDA) ---[Twisted Pair]--- PCF8574 Pin 6 (SDA)
+         ↑                                        ↑
+         |                                        |
+    [4.7kΩ R1]                               [Optional Pull-up]
+         |                                        |
+        +5V                                      +5V
+
+Arduino Pin A5 (SCL) ---[Twisted Pair]--- PCF8574 Pin 5 (SCL)
+         ↑                                        ↑
+         |                                        |
+    [4.7kΩ R2]                               [Optional Pull-up]
+         |                                        |
+        +5V                                      +5V
+
+Note: Keep I2C wires together, within 1 meter total length
+
+
+MOTOR CONTROL SIGNALS (5V LOGIC):
+================================
+
+Motor 1 Control (PCF8574 P0-P3 → L298N #1):
+    PCF8574 P0 ----[Orange wire 10mil trace]---- L298N #1 IN1
+    PCF8574 P1 ----[Orange wire 10mil trace]---- L298N #1 IN2
+    PCF8574 P2 ----[Orange wire 10mil trace]---- L298N #1 IN3
+    PCF8574 P3 ----[Orange wire 10mil trace]---- L298N #1 IN4
+
+Motor 2 Control (PCF8574 P4-P7 → L298N #2):
+    PCF8574 P4 ----[Purple wire 10mil trace]---- L298N #2 IN1
+    PCF8574 P5 ----[Purple wire 10mil trace]---- L298N #2 IN2
+    PCF8574 P6 ----[Purple wire 10mil trace]---- L298N #2 IN3
+    PCF8574 P7 ----[Purple wire 10mil trace]---- L298N #2 IN4
+
+
+MOTOR POWER OUTPUTS (12V HIGH CURRENT):
+=======================================
+
+L298N #1 Outputs → NEMA 17 Motor 1:
+    OUT1 (Pin 7)  ----[D1 1N4007]---[18 AWG wire]---- Motor 1 Coil A
+    OUT2 (Pin 8)  ----[D2 1N4007]---[18 AWG wire]---- Motor 1 Coil B
+    OUT3 (Pin 9)  ----[D3 1N4007]---[18 AWG wire]---- Motor 1 Coil C
+    OUT4 (Pin 10) ----[D4 1N4007]---[18 AWG wire]---- Motor 1 Coil D
+
+L298N #2 Outputs → NEMA 17 Motor 2:
+    OUT1 (Pin 7)  ----[D5 1N4007]---[18 AWG wire]---- Motor 2 Coil A
+    OUT2 (Pin 8)  ----[D6 1N4007]---[18 AWG wire]---- Motor 2 Coil B
+    OUT3 (Pin 9)  ----[D7 1N4007]---[18 AWG wire]---- Motor 2 Coil C
+    OUT4 (Pin 10) ----[D8 1N4007]---[18 AWG wire]---- Motor 2 Coil D
+
+Diode Orientation:
+    Anode (unmarked end) → Motor Output (OUT pin)
+    Cathode (band) → GND
+
+
+DECAUPLING & FILTERING:
+======================
+
+100nF Capacitor #1 (C2):
+    VCC -------- +5V (Arduino supply)
+    GND -------- Common Ground
+    Placement: Within 10mm of Arduino VCC pin
+
+100nF Capacitor #2 (C3):
+    VCC -------- +5V (Arduino supply)
+    GND -------- Common Ground
+    Placement: Within 10mm of PCF8574 Pin 8 (VCC)
+
+1000µF Capacitor (C1):
+    (+) -------- +12V (from PSU)
+    (-) -------- Common Ground
+    Placement: Within 10mm of L298N VS pins
+
+
+PCB CONNECTOR PINOUTS:
+====================
+
+Power Input (2-pin Terminal Block):
+    Pin 1: +12V (Red wire from PSU)
+    Pin 2: GND (Black wire from PSU)
+
+Motor 1 Output (4-pin 0.1" Header):
+    Pin 1: OUT1 (L298N #1 Pin 7) → Motor Coil A
+    Pin 2: OUT2 (L298N #1 Pin 8) → Motor Coil B
+    Pin 3: OUT3 (L298N #1 Pin 9) → Motor Coil C
+    Pin 4: OUT4 (L298N #1 Pin 10) → Motor Coil D
+
+Motor 2 Output (4-pin 0.1" Header):
+    Pin 1: OUT1 (L298N #2 Pin 7) → Motor Coil A
+    Pin 2: OUT2 (L298N #2 Pin 8) → Motor Coil B
+    Pin 3: OUT3 (L298N #2 Pin 9) → Motor Coil C
+    Pin 4: OUT4 (L298N #2 Pin 10) → Motor Coil D
+
+
+IC PIN SUMMARIES:
+===============
+
+Arduino Uno Relevant Pins:
+    Pin A4 (SDA) ---- I2C Data
+    Pin A5 (SCL) ---- I2C Clock
+    Pin 5V --------- +5V Power
+    Pin GND ------- Ground
+
+PCF8574 (DIP-16):
+    Pin 1-3: A0-A2 (Address select, all to GND for 0x20)
+    Pin 4: INT (Interrupt, optional)
+    Pin 5: SCL (I2C Clock)
+    Pin 6: SDA (I2C Data)
+    Pin 7: GND (Ground)
+    Pin 8: VCC (+5V Power)
+    Pins 9-16: P0-P7 (GPIO outputs to L298N)
+
+L298N #1 & #2 (DIP-20):
+    Pins 1-4: IN1-IN4 (Control inputs from PCF8574)
+    Pin 5: GND (Ground)
+    Pin 6: VS (+12V Motor Supply)
+    Pins 7-10, 15-18: OUT1-OUT4 (Motor coil outputs)
+
+
+WIRE GAUGE & CURRENT RATINGS:
+============================
+
+12V Motor Power (OUT1-OUT4): 18 AWG (1mm²)
+    Max current per wire: 5A (safe margin for 2A motor coil)
+
+Motor Control (P0-P7 to IN1-IN4): 22 AWG (0.5mm²)
+    Max current per wire: 1A (sufficient for 5V logic signals)
+
+12V PSU Input: 14 AWG (2mm²)
+    Max current: 10A (sufficient for 2 motors at 5A each)
+
+I2C Bus (SCL/SDA): 22 AWG (0.5mm²) Twisted Pair
+    Max current: 1A (sufficient for I2C protocol)
+
+Ground Return: 14 AWG (2mm²)
+    Critical for proper circuit operation
+
+
+CRITICAL CONNECTIONS (VERIFY BEFORE POWER-ON):
+==============================================
+
+☐ Arduino 5V to PCF8574 Pin 8 (VCC)
+☐ Arduino GND to PCF8574 Pin 7 (GND)
+☐ Arduino A4 to PCF8574 Pin 6 (SDA)
+☐ Arduino A5 to PCF8574 Pin 5 (SCL)
+☐ Pull-up resistors on SCL and SDA (if not on module)
+
+☐ PCF8574 P0-P3 to L298N #1 IN1-IN4
+☐ PCF8574 P4-P7 to L298N #2 IN1-IN4
+
+☐ L298N #1 VS to +12V (via 1000µF cap)
+☐ L298N #2 VS to +12V (via 1000µF cap)
+☐ L298N #1 GND to Common Ground
+☐ L298N #2 GND to Common Ground
+
+☐ Motor coils wired to correct OUT pins
+☐ Freewheeling diodes installed on all motor outputs
+☐ Common Ground connected: Arduino, PCF8574, L298N, PSU
+
+
+TROUBLESHOOTING CONNECTIONS:
+===========================
+
+If I2C not detected:
+    1. Verify Arduino 5V present on PCF8574 Pin 8
+    2. Verify Arduino GND connected to PCF8574 Pin 7
+    3. Check SCL/SDA continuity with multimeter
+    4. Verify pull-up resistors (should read ~2kΩ from SCL/SDA to 5V)
+
+If motors don't move:
+    1. Verify 12V present on L298N VS pins
+    2. Check all motor coil connections
+    3. Verify diode orientations (anode to OUT, cathode to GND)
+    4. Test motor with direct 12V power (if no response, motor may be faulty)
+
+If intermittent errors:
+    1. Check for loose connections (tug on wires)
+    2. Verify solder joint quality on all connections
+    3. Add 100nF capacitors closer to IC power pins
+    4. Shorten I2C wire length if possible
